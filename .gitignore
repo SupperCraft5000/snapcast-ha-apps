@@ -1,0 +1,53 @@
+# --- Geheimnisse / lokale Konfiguration ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+secrets.*
+
+# --- Betriebssystem ---
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Editoren ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea/
+*.swp
+
+# --- Logs / Temp ---
+*.log
+*.tmp
+tmp/
+temp/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- Node / JavaScript ---
+node_modules/
+.npm/
+.pnpm-store/
+.next/
+.nuxt/
+
+# --- Build-Ausgaben ---
+dist/
+build/
+out/
+bin/
+obj/
+coverage/

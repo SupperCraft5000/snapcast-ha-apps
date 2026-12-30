@@ -92,6 +92,18 @@ jobs:
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --tag "$IMAGE:$VERSION-$ARCH" "./$APP"
 
+      # Home Assistant provides PulseAudio at this socket to apps with "audio: true"
+      - name: Start PulseAudio with a virtual sound output
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+          mkdir -p "$RUNNER_TEMP/audio"
+          echo 'default-server = unix:/run/audio/pulse.sock' > "$RUNNER_TEMP/client.conf"
+          pulseaudio -n --daemonize=yes --exit-idle-time=-1 \
+            --load=module-null-sink \
+            --load="module-native-protocol-unix auth-anonymous=1 socket=$RUNNER_TEMP/audio/pulse.sock"
+          pactl --server "unix:$RUNNER_TEMP/audio/pulse.sock" info
+
       - name: Start the app with its default options and AppArmor profile
         run: |
           mkdir -p "$RUNNER_TEMP"/{data,config,share}
@@ -108,6 +120,8 @@ jobs:
             --volume "$RUNNER_TEMP/data:/data" \
             --volume "$RUNNER_TEMP/config:/config" \
             --volume "$RUNNER_TEMP/share:/share" \
+            --volume "$RUNNER_TEMP/audio:/run/audio" \
+            --volume "$RUNNER_TEMP/client.conf:/etc/pulse/client.conf:ro" \
             "$IMAGE:$VERSION-$ARCH"
           sleep 10
           docker logs app

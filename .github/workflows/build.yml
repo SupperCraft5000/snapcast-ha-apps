@@ -92,17 +92,23 @@ jobs:
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --tag "$IMAGE:$VERSION-$ARCH" "./$APP"
 
-      # Home Assistant provides PulseAudio at this socket to apps with "audio: true"
+      # Like in Home Assistant: PulseAudio runs in its own container and creates the socket
+      # at /data/external/pulse.sock, apps with "audio: true" get this folder as /run/audio
       - name: Start PulseAudio with a virtual sound output
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
-          mkdir -p "$RUNNER_TEMP/audio"
+          mkdir -p "$RUNNER_TEMP/audio/external"
           echo 'default-server = unix:/run/audio/pulse.sock' > "$RUNNER_TEMP/client.conf"
-          pulseaudio -n --daemonize=yes --exit-idle-time=-1 \
-            --load=module-null-sink \
-            --load="module-native-protocol-unix auth-anonymous=1 socket=$RUNNER_TEMP/audio/pulse.sock"
-          pactl --server "unix:$RUNNER_TEMP/audio/pulse.sock" info
+          docker run --detach --name pulse --volume "$RUNNER_TEMP/audio:/data" \
+            debian:trixie-slim sh -euc '
+              apt-get update -qq
+              apt-get install -y -qq --no-install-recommends pulseaudio pulseaudio-utils
+              exec pulseaudio -n --daemonize=no --exit-idle-time=-1 --load=module-null-sink \
+                --load="module-native-protocol-unix auth-anonymous=1 socket=/data/external/pulse.sock"'
+          for _ in $(seq 60); do
+            test -S "$RUNNER_TEMP/audio/external/pulse.sock" && break
+            sleep 2
+          done
+          docker exec pulse pactl --server unix:/data/external/pulse.sock info
 
       - name: Start the app with its default options and AppArmor profile
         run: |
@@ -120,12 +126,13 @@ jobs:
             --volume "$RUNNER_TEMP/data:/data" \
             --volume "$RUNNER_TEMP/config:/config" \
             --volume "$RUNNER_TEMP/share:/share" \
-            --volume "$RUNNER_TEMP/audio:/run/audio" \
+            --volume "$RUNNER_TEMP/audio/external:/run/audio:ro" \
             --volume "$RUNNER_TEMP/client.conf:/etc/pulse/client.conf:ro" \
             "$IMAGE:$VERSION-$ARCH"
           sleep 10
           docker logs app
           sudo dmesg | grep 'apparmor="DENIED"' || true
+          docker exec pulse pactl --server unix:/data/external/pulse.sock list short clients
           test "$(docker inspect --format '{{.State.Running}}' app)" = true
 
       - name: Save the tested image

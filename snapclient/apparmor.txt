@@ -34,4 +34,8 @@ profile snapclient flags=(attach_disconnected,mediate_deleted) {
   /run/{,**} rwk,
   /var/lib/snapclient/{,**} rwk,
   /data/{,**} r,
+
+  # Socket of PulseAudio: mounted at /run/audio, but AppArmor checks the path
+  # under which the audio service of Home Assistant created it
+  /data/external/pulse.sock rw,
 }

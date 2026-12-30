@@ -2,6 +2,8 @@
 
 [Deutsche Anleitung](README.de.md)
 
+> **Snapserver app in preparation:** It will follow with a later release and has not been tested on Home Assistant yet.
+
 [Snapcast](https://github.com/snapcast/snapcast) plays music in sync in several rooms. This repository contains an app (formerly "add-on") for Home Assistant:
 
 | App | Purpose |

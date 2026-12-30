@@ -1,0 +1,25 @@
+configuration:
+  server:
+    name: Server
+    description: Adresse des Snapservers, z. B. tcp://192.168.1.10:1704. „homeassistant“ ist dieses Gerät.
+  client_name:
+    name: Name
+    description: Name und eindeutige Kennung dieses Clients auf dem Server. Ein geänderter Name erscheint als neuer Client.
+  latency:
+    name: Latenz (ms)
+    description: Verzögerung der Tonausgabe, zum Abgleich mit anderen Clients
+  initial_volume:
+    name: Anfangslautstärke (%)
+    description: Gilt nur, wenn der Server diesen Client noch nicht kennt. Leer = Einstellung des Servers.
+  mixer:
+    name: Lautstärkeregelung
+    description: software = Snapclient regelt die Lautstärke, none = immer volle Lautstärke
+  sampleformat:
+    name: Audioformat
+    description: Rechnet das Audio um, z. B. 48000:16:*. Leer = wie die Quelle.
+  player_options:
+    name: Optionen für die PulseAudio-Ausgabe
+    description: Durch Kommas getrennt, z. B. buffer_time=150
+  log_level:
+    name: Protokollstufe
+    description: Ausführlichkeit des Protokolls

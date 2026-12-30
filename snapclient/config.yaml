@@ -1,0 +1,27 @@
+name: Snapclient (unofficial fork)
+version: "36.3"
+slug: snapclient
+description: Plays the audio of a Snapserver on the sound output of this Home Assistant device
+url: https://github.com/SupperCraft5000/snapcast-ha-apps/tree/main/snapclient
+image: ghcr.io/suppercraft5000/ha-snapclient
+arch:
+  - amd64
+  - aarch64
+stage: experimental
+init: false
+audio: true
+options:
+  server: tcp://homeassistant:1704
+  client_name: Home Assistant
+  latency: 0
+  mixer: software
+  log_level: info
+schema:
+  server: match(^(tcp|ws|wss)://[^\s]+$)
+  client_name: str(1,64)
+  latency: int(-1000,1000)
+  initial_volume: int(0,100)?
+  mixer: list(software|none)
+  sampleformat: match(^([0-9]+|\*):(16|24|32|\*):\*$)?
+  player_options: str?
+  log_level: list(trace|debug|info|notice|warning|error|fatal)
